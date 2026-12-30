@@ -1,160 +1,1081 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pflanzensammlung</title><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
-:root{color-scheme:light dark;--bg:#e3ebe0;--card:#fff;--fg:#1f271f;--line:#cfd5c7;--acc:#3d6b45}
-@media(prefers-color-scheme:dark){:root{--bg:#171b17;--card:#212721;--fg:#e8ece4;--line:#3b453b;--acc:#8fc197}}
-body{font:16px/1.5 -apple-system,sans-serif;background:var(--bg);color:var(--fg);max-width:850px;margin:auto;padding:20px}
-input,textarea,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
-button{cursor:pointer;color:var(--acc)}#q{width:100%;box-sizing:border-box;font-size:20px}
-section,article,form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
-.t{white-space:pre-wrap}img{height:180px;max-width:100%;object-fit:contain;border-radius:6px}figure{display:inline-block;margin:6px 6px 0 0;max-width:260px}
-label{display:block;margin-top:8px}form input:not([type]),textarea{width:100%;box-sizing:border-box}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid button{display:flex;flex-direction:column;gap:4px;padding:10px;color:var(--fg)}.grid img,.ph{width:100%;height:170px;object-fit:cover}.ph{font-size:80px;line-height:170px}img.quiz{display:block;width:100%;height:auto;max-height:60vh;margin-bottom:10px}.paste{border:2px dashed var(--line);border-radius:8px;padding:14px;margin-top:8px;text-align:center}.pen,.ext{font-size:18px;line-height:27px;height:35px;box-sizing:border-box;padding:4px 8px}.ext{position:absolute;top:8px;right:44px;text-decoration:none;color:var(--acc)}article{padding-right:84px}section.allg{background:color-mix(in srgb,var(--acc) 10%,var(--card));border-left:5px solid var(--acc)}.allg h4{font-size:1.17em}[hidden]{display:none}footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);text-align:center}footer button{font-size:13px;padding:4px 9px;margin:3px;background:none}h2 i{font-weight:400}a{color:var(--acc)}section,article{position:relative;padding-right:46px}section>:first-child,article>:first-child{margin-top:0!important}article h3{margin-bottom:4px}h4{margin:10px 0 2px}.fam{font-size:1.25rem}.pen{border:0;background:none;padding:4px 8px;font-size:18px}section>.pen,article>.pen{position:absolute;top:8px;right:8px}.gal{display:flex;flex-wrap:wrap;gap:8px;margin:12px -32px 0 0;align-items:flex-start}.gal figure{margin:0;max-width:none;display:block}.gal img{display:block;width:100%;height:auto;max-width:none;object-fit:cover;cursor:zoom-in}figcaption{font-size:13px;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
-#gross{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 20px;box-sizing:border-box}#gross img{min-height:0;height:auto;max-width:100%;max-height:calc(100dvh - 190px);object-fit:contain}#gross p{margin:10px 0;text-align:center}#gross button{color:#fff;background:rgba(255,255,255,.16);border:0;min-width:48px;min-height:44px;margin:0 6px}#gross .zu{position:absolute;top:8px;right:8px}
+/* Farben: hell, darunter dunkel */
+:root{color-scheme:light dark;--hintergrund:#e3ebe0;--karte:#fff;--schrift:#1f271f;--linie:#cfd5c7;--gruen:#3d6b45;--salbei:#cad9c5;--rahmen:#a8bda3;--rahmen-gattung:#111}
+@media (prefers-color-scheme:dark){:root{--hintergrund:#171b17;--karte:#212721;--schrift:#e8ece4;--linie:#3b453b;--gruen:#8fc197;--salbei:#34453a;--rahmen:#50665a;--rahmen-gattung:#e8ece4}}
+
+/* Grundlagen */
+body{font:16px/1.5 -apple-system,sans-serif;background:var(--hintergrund);color:var(--schrift);max-width:850px;margin:auto;padding:20px}
+h1{text-align:center;margin:18px 0}
+h2 i{font-weight:400}
+h4{margin:10px 0 2px}
+a{color:var(--gruen)}
+[hidden]{display:none}
+.t{white-space:pre-wrap}
+
+/* Knöpfe und Eingabefelder */
+input,textarea,select,button{font:inherit;color:var(--schrift);background:var(--karte);border:2px solid var(--rahmen);border-radius:10px;padding:7px 11px}
+button{cursor:pointer;color:var(--gruen)}
+label{display:block;margin-top:8px}
+form input:not([type]),textarea{width:100%;box-sizing:border-box}
+.paste{border:2px dashed var(--rahmen);border-radius:8px;padding:14px;margin-top:8px;text-align:center}
+.pen,.ext{font-size:18px;line-height:27px;height:35px;box-sizing:border-box;padding:4px 8px}
+.pen{border:0;background:none}
+.ext{color:var(--gruen);text-decoration:none}
+
+/* Kopf der Seite: Suche und Neue Art */
+#q{display:block;width:100%;box-sizing:border-box;margin:0;padding:9px 14px;font-size:20px;border-radius:12px;-webkit-appearance:none;appearance:none}
+#q+p{margin:0}
+#q+p label{margin:7px 2px 0;width:fit-content}
+#neu{display:block;margin:20px 0 16px}
+#v>button{margin-right:8px}
+#v>article~button{margin-top:4px}
+
+/* Blöcke */
+section,article,form{background:var(--karte);border:2px solid var(--rahmen);border-radius:12px;padding:14px;margin:12px 0}
+section,article{position:relative;padding-right:46px}
+section>:first-child,article>:first-child{margin-top:0}
+article{scroll-margin-top:12px}
+article h3{margin-bottom:4px}
+section>.pen,article>.pen,.ext{position:absolute;top:8px;right:8px}
+.ext{right:44px}
+
+/* Übersicht: Kategorien und Mini-Quiz */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kat{display:flex;flex-direction:column;overflow:hidden;background:var(--karte);border:2px solid var(--rahmen);border-radius:12px}
+.kat button{border:0;border-radius:0}
+.katbild{display:block;width:100%;padding:0;background:none}
+.katbild img,.ph{display:block;width:100%;max-width:none;height:170px;object-fit:cover;border-radius:0}
+.ph{font-size:80px;line-height:170px}
+.kattitel{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:10px 12px;background:var(--salbei);color:var(--schrift);font-weight:700;text-align:left}
+#v>.quizknopf{display:block;margin:22px auto 0}
+img.quiz{display:block;width:100%;height:auto;max-height:60vh;margin-bottom:10px}
+
+/* Gattungsblock: Gattung, Allgemein, Familie */
+.kopf{display:flex;flex-direction:column;overflow:hidden;margin:14px 0 26px;background:var(--karte);border:2px solid var(--rahmen-gattung);border-radius:12px}
+.kopf h2{margin:0;font-size:1.6rem;line-height:1.25}
+.kgat,.kfam{position:relative;padding:12px 50px 12px 16px}
+.kgat{background:var(--salbei)}
+.kallg{padding:12px 16px 14px}
+.kallg h4{font-size:1.05rem}
+.kallg h4:first-child{margin-top:0}
+.kfam{border-top:1px solid var(--linie);background:color-mix(in srgb,var(--salbei) 32%,var(--karte));font-size:15px}
+.fam{font-weight:600}
+.kopf .pen{position:absolute;right:6px;top:8px}
+.kgat .pen{top:11px;color:var(--schrift)}
+
+/* Bilder: Reihen bei den Arten, Vorschau beim Bearbeiten */
+img{height:180px;max-width:100%;object-fit:contain;border-radius:6px}
+figure{display:inline-block;margin:6px 6px 0 0;max-width:260px}
+figcaption{font-size:13px;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}
+.gal{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:12px -32px 0 0}
+.gal figure{display:block;margin:0;max-width:none}
+.gal img{display:block;width:100%;max-width:none;object-fit:cover;cursor:zoom-in}
+
+/* Bild groß */
+#gross{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:56px 12px 20px;background:rgba(0,0,0,.92);color:#fff}
+#gross img{min-height:0;height:auto;max-height:calc(100dvh - 190px)}
+#gross p{margin:10px 0;text-align:center}
+#gross button{min-width:48px;min-height:44px;margin:0 6px;border:0;background:rgba(255,255,255,.16);color:#fff}
+#gross .zu{position:absolute;top:8px;right:8px}
+
+/* Fußzeile */
+footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--linie);text-align:center}
+footer button{font-size:13px;padding:4px 9px;margin:3px;background:none}
 </style></head><body>
-<h1>Pflanzensammlung</h1><input id="q" type="search" placeholder="Name suchen (deutsch oder lateinisch)">
+<h1>Pflanzensammlung</h1><input id="q" type="search" placeholder="Name suchen" aria-label="Name suchen, deutsch oder lateinisch">
 <p><label><input type="checkbox" id="all"> auch in Beschreibungen suchen</label>
 <button id="neu">+ Neue Art</button><input type="file" id="file" accept=".json" hidden></p>
 <p><small id="msg"></small></p><section id="setup" hidden><label>Zugangsschlüssel von GitHub<input id="tk" type="password" autocomplete="off"></label><p><button id="verbinden">Verbinden</button></p></section><div id="v"></div><footer><button id="sync">Jetzt abgleichen</button> <button id="save">Sicherung speichern</button> <button id="load">Sicherung laden</button> <button id="key">Schlüssel</button></footer><datalist id="kat"><option value="Krautige Pflanzen"><option value="Laubgehölze"><option value="Nadelgehölze"><option value="Gräser"></datalist><script>
-let D={familien:[],gattungen:[]},db,cur=null;const $=s=>document.querySelector(s);
-function el(tag,text,parent,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(parent)parent.append(e);return e}
-function btn(t,p,f){const b=el('button',t,p);b.type='button';b.onclick=f;return b}
-const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-\s]/g,'');
-const fam=g=>D.familien.find(f=>f.name===g.fam)||{name:g.fam,latin:'',info:'',gruppe:''};
-const API='https://api.github.com/repos/Sir-Max-A-Lot/pflanzen-daten/contents/';
-let token='';try{token=localStorage.getItem('schluessel')||''}catch(e){}
-let dirty={},up={},base=new Map(),busy=false,nochmal=false;
-const COLS=['familien','gattungen'];
-const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const bilder=o=>(o.arten||[]).flatMap(a=>a.bilder);
-const sig=o=>JSON.stringify(o,(k,v)=>k==='src'?undefined:v);
-const strip=o=>JSON.parse(sig(o));
-function msg(t){$('#msg').textContent=t}
-function status(){const n=Object.keys(dirty).length;msg(n?n+' Änderung(en) noch nicht hochgeladen':'Alles abgeglichen')}
-function saveLocal(){if(!db)return;const t=db.transaction('s','readwrite');t.objectStore('s').put({D,dirty,up},'d');t.onerror=t.onabort=()=>msg('Speichern auf diesem Gerät hat nicht geklappt. Bitte „Sicherung speichern“.')}
-function persist(){const da=new Set();for(const c of COLS)for(const o of D[c]){o._id||=nid();bilder(o).forEach(p=>p.id||=nid());da.add(o._id);const x=sig(o);if(base.get(o._id)?.x!==x){dirty[o._id]=c;base.set(o._id,{c,x})}}
-for(const[id,b]of base)if(!da.has(id)){dirty[id]=b.c;base.delete(id)}saveLocal();sync()}
-async function gh(path,opt={},accept='application/vnd.github.object+json'){const r=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:accept}});if(!r.ok){const e=new Error(r.status===401?'Schlüssel ungültig oder abgelaufen':'GitHub antwortet mit Fehler '+r.status);e.status=r.status;throw e}return r}
-const b64=t=>{let x='';for(const c of new TextEncoder().encode(t))x+=String.fromCharCode(c);return btoa(x)};
-async function lesen(){try{const j=await(await gh('daten.json')).json();const t=j.content?new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0))):await(await gh('daten.json',{},'application/vnd.github.raw+json')).text();return{data:JSON.parse(t),sha:j.sha}}
-catch(e){if(e.status!==404)throw e;await gh('');return{data:{familien:[],gattungen:[]}}}}
-const schreiben=(path,content,sha)=>gh(path,{method:'PUT',body:JSON.stringify({message:'Stand '+new Date().toISOString(),content,sha})});
-async function bild(id){const blob=await(await gh('bilder/'+id+'.jpg',{},'application/vnd.github.raw+json')).blob();return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok('data:image/jpeg;base64,'+r.result.split(',')[1]);r.readAsDataURL(blob)})}
-async function sync(){if(!token){msg('Noch nicht verbunden');return}if(busy){nochmal=true;return}if(navigator.onLine===false){msg('Offline. '+Object.keys(dirty).length+' Änderung(en) warten.');return}busy=true;msg('Wird abgeglichen …');
-try{let remote,gesendet;for(let v=0;;v++){remote=await lesen();gesendet=Object.entries(dirty).map(([id,c])=>{const o=D[c].find(x=>x._id===id);return{id,c,o,x:o&&sig(o)}});if(!gesendet.length)break;
-for(const{o}of gesendet)for(const p of o?bilder(o):[])if(!up[p.id]&&p.src){try{await schreiben('bilder/'+p.id+'.jpg',p.src.split(',')[1])}catch(e){if(e.status!==422)throw e}up[p.id]=1;saveLocal()}
-for(const{id,c,o}of gesendet){remote.data[c]=remote.data[c].filter(x=>x._id!==id);if(o)remote.data[c].push(strip(o))}
-try{await schreiben('daten.json',b64(JSON.stringify(remote.data)),remote.sha);break}catch(e){if(v>2||(e.status!==409&&e.status!==422))throw e}}
-for(const{id,c,x}of gesendet){const o=D[c].find(y=>y._id===id);if((o&&sig(o))===x)delete dirty[id]}
-const srcs=new Map(COLS.flatMap(c=>D[c].flatMap(bilder)).filter(p=>p.src).map(p=>[p.id,p.src]));
-for(const p of COLS.flatMap(c=>remote.data[c].flatMap(bilder))){up[p.id]=1;p.src=srcs.get(p.id)||await bild(p.id)}
-if($('#v form'))nochmal=false;else{let neu=false;for(const c of COLS){const alt=new Map(D[c].map(o=>[o._id,o])),liste=[];
-for(const r of remote.data[c]){if(dirty[r._id])continue;const o=alt.get(r._id);if(!o||sig(o)!==sig(r))neu=true;base.set(r._id,{c,x:sig(r)});liste.push(o?Object.assign(o,r):r)}
-liste.push(...D[c].filter(o=>dirty[o._id]));if(liste.length!==D[c].length)neu=true;D[c]=liste.sort((a,b)=>a.name.localeCompare(b.name,'de'))}
-if(neu){const y=scrollY;here?here():list();scrollTo(0,y)}}
-saveLocal();status()}catch(e){msg('Abgleich hat nicht geklappt: '+e.message+'. Deine Eingaben bleiben auf diesem Gerät.')}
-busy=false;if(nochmal){nochmal=false;sync()}}
-const KAT=[['Krautige Pflanzen','🌼'],['Gräser','🌾'],['Laubgehölze','🌳'],['Nadelgehölze','🌲']];
-function home(v){const grid=el('div','',v,'grid');for(const[k,icon]of KAT){const fs=D.familien.filter(f=>f.gruppe===k).map(f=>f.name),gs=D.gattungen.filter(g=>fs.includes(g.fam));
-const b=btn('',grid,()=>showKat(k)),pic=gs.flatMap(g=>g.arten.flatMap(a=>a.bilder))[0];if(pic){const i=el('img','',b);i.src=pic.src;i.alt=''}else el('span',icon,b,'ph');el('b',k,b);}
-btn('❓ Mini-Quiz starten',v,()=>quiz());const rest=D.familien.filter(f=>!KAT.some(k=>k[0]===f.gruppe));if(rest.length){const s=el('section','',v);el('b','Ohne Kategorie: ',s);rest.forEach(f=>{link(f.name||'(ohne Name)',s,()=>showFam(f));s.append(' ')})}}
-let stapel=[],letzte=null;
-function quiz(){const alle=D.gattungen.flatMap(g=>g.arten.flatMap(a=>a.bilder.map(b=>({g,a,b}))));
-if(here?.key!=='quiz'){const h=()=>quiz();h.key='quiz';visit(h)}const v=$('#v');v.textContent='';back(v);el('h2','Mini-Quiz',v);
-if(!alle.length){el('p','Für das Quiz braucht es mindestens eine Art mit Foto.',v);return}
-stapel=stapel.filter(x=>alle.some(y=>y.b===x.b));if(!stapel.length){stapel=alle.sort(()=>Math.random()-.5);if(stapel.length>1&&stapel.at(-1).b===letzte)stapel.reverse()}
-const{g,a,b}=stapel.pop();letzte=b;const s=el('section','',v);el('p','Welche Art ist das?',s);el('img','',s,'quiz').src=b.src;const l=el('div','',s);
-const r=btn('Auflösen',l,()=>{r.remove();const h=el('h3','',l);link(a.name+(a.latin?' ('+a.latin+')':''),h,()=>show(g,a));if(b.cap)linked(b.cap,l,'t',[])});
-btn('Nächstes Bild →',s,quiz);scrollTo(0,0)}
-function showKat(k){if(here?.key!==k){const h=()=>showKat(k);h.key=k;visit(h)}const v=$('#v');v.textContent='';back(v);el('h2',k,v);
-const fs=D.familien.filter(f=>f.gruppe===k);if(!fs.length)el('p','Noch keine Einträge. Mit „+ Neue Art“ kannst du beginnen.',v);
-for(const f of fs){const s=el('section','',v);link(f.name+(f.latin?' ('+f.latin+')':''),el('h3','',s),()=>showFam(f));const d=el('div','',s);D.gattungen.filter(g=>g.fam===f.name).forEach((g,n)=>{if(n)d.append(', ');link(g.name,d,()=>show(g))})}
-scrollTo(0,0)}
-function list(){cur=null;here=null;trail=[];D.familien.forEach(f=>{if(f.gruppe==='Nadelbäume')f.gruppe='Nadelgehölze'});const v=$('#v');v.textContent='';const q=norm($('#q').value),all=$('#all').checked;if(!q){home(v);return}
-for(const g of D.gattungen){const f=fam(g);let h=[g.name,g.latin,f.name,f.latin,f.gruppe,...g.arten.flatMap(a=>[a.name,a.latin])];
-if(all)h.push(g.info,g.merke,g.verw,f.info,...g.arten.map(a=>a.text));
-if(!norm(h.join('|')).includes(q))continue;const s=el('section','',v);ital(g.name+' ('+g.latin+')',btn('',s,()=>show(g)));const d=el('div','',s);link(f.name,d,()=>showFam(f));d.append(' · ');g.arten.forEach((a,n)=>{if(n)d.append(', ');link(a.name,d,()=>show(g,a))})}
-if(!v.children.length)el('p','Nichts gefunden.',v)}
-const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-function targets(){const t=[],add=(n,go,key)=>{if(n&&n.length>2)t.push({n,go,key})};
-for(const f of D.familien)for(const n of[f.name,f.latin])add(n,()=>showFam(f),f);
-for(const g of D.gattungen){for(const n of[g.name,g.latin])add(n,()=>show(g),g);
-for(const a of g.arten)for(const n of[...a.name.split(/[()]/),a.latin])add(n.trim(),()=>show(g,a),a)}
-return t.sort((a,b)=>b.n.length-a.n.length)}
-const pat=n=>n.split(' ').map((w,i,l)=>i<l.length-1&&/(e|er|es|en)$/.test(w)?esc(w.replace(/(e|er|es|en)$/,''))+'(?:e|er|es|en)':esc(w)).join(' ');
-function ital(t,p){const n=['Sequoia','Sequoiadendron','Pseudotsuga','glauca',...D.familien.map(f=>f.latin),...D.gattungen.flatMap(g=>[g.latin,...g.arten.map(a=>a.latin)])].filter(x=>x).sort((a,b)=>b.length-a.length);
-(t||'').split(new RegExp('(?<![\\p{L}])('+n.map(esc).join('|')+')(?![\\p{L}])','u')).forEach((x,i)=>{if(x)i%2?el('i',x,p):p.append(x)})}
-function pen(p,label,go){const b=btn('✎',p,go);b.className='pen';b.title=label;b.ariaLabel=label}
-function linked(text,parent,cls,self=[]){const box=el('div','',parent,cls),t=targets();if(!t.length){ital(text,box);return}
-const re=new RegExp('(?<![\\p{L}])(?:'+t.map(x=>'('+pat(x.n)+')').join('|')+')(?:n|s)?(?![\\p{L}])','gu');let last=0;
-for(const m of(text||'').matchAll(re)){const x=t[m.slice(1).findIndex(Boolean)];if(self.includes(x.key))continue;ital(text.slice(last,m.index),box);link(m[0],box,x.go);last=m.index+m[0].length}
-ital((text||'').slice(last),box)}
-function link(t,p,go){const a=el('a','',p);ital(t,a);a.href='#';a.onclick=e=>{e.preventDefault();go()};return a}
-let trail=[],here=null;
-function visit(f){if(here)trail.push(here);here=f}
-function back(p){btn('← Zurück',p,()=>{const f=trail.pop();here=null;f?f():list()});btn('Übersicht',p,()=>{trail=[];here=null;list()})}
-const FF=[['name','Name'],['latin','Lateinisch'],['gruppe','Gruppe'],['info','Infos zur Familie']];
-function showFam(f){if(here?.key!==f){const h=()=>showFam(f);h.key=f;visit(h)}const v=$('#v');v.textContent='';back(v);
-const h=el('h2','',v);ital('Familie: '+f.name+(f.latin?' ('+f.latin+')':''),h);
-const s=el('section','',v);linked(f.info,s,'t',[f]);pen(s,'Familie bearbeiten',()=>edit(f,FF,null));
-for(const g of D.gattungen.filter(g=>g.fam===f.name)){const c=el('section','',v);link(g.name+' ('+g.latin+')',el('h3','',c),()=>show(g));linked(g.arten.map(a=>a.name).join(', '),c,'',[g])}
-scrollTo(0,0)}
-function block(p,t,x,self){if(x){el('h4',t,p);linked(x,p,'t',self)}}
-function reihen(r,W,gap,H){const n=r.length,best=[0],von=[0],hoehe=[];for(let j=1;j<=n;j++){best[j]=Infinity;let sum=0;for(let i=j-1;i>=0;i--){sum+=r[i];const h=(W-gap*(j-1-i))/sum;let k=((h-H)/H)**2;if(j===n&&h>H)k=.02;if(best[i]+k<best[j]){best[j]=best[i]+k;von[j]=i}}}
-const grenzen=[];for(let j=n;j>0;j=von[j])grenzen.unshift([von[j],j]);let vor=H;for(const[i,j]of grenzen){let h=(W-gap*(j-1-i))/r.slice(i,j).reduce((a,b)=>a+b);if(j===n&&h>vor)h=vor;vor=h;for(let k=i;k<j;k++)hoehe[k]=h}return hoehe}
-function galerie(x,c){if(!x.bilder.length)return;const box=el('div','',c,'gal'),fs=x.bilder.map((b,n)=>{const f=el('figure','',box),i=el('img','',f);i.alt=b.cap||x.name;i.tabIndex=0;i.onclick=()=>gross(x,n);i.onkeydown=e=>{if(e.key==='Enter')gross(x,n)};i.src=b.src;if(b.cap)el('figcaption',b.cap,f);return f});
-const legen=()=>{const W=box.clientWidth;if(!W)return;const r=fs.map(f=>{const i=f.firstChild;return i.naturalWidth/i.naturalHeight||.75}),h=reihen(r,W-1,8,W<500?145:190);fs.forEach((f,n)=>{f.style.width=h[n]*r[n]+'px';f.firstChild.style.height=h[n]+'px'})};
-fs.forEach(f=>f.firstChild.onload=legen);let alt=0;const ro=new ResizeObserver(()=>requestAnimationFrame(()=>{if(!box.isConnected){ro.disconnect();return}if(box.clientWidth!==alt){alt=box.clientWidth;legen()}}));ro.observe(box)}
-function gross(x,n){$('#gross')?.remove();const d=el('div','',document.body);d.id='gross';d.role='dialog';d.ariaLabel='Bild groß';const zu=()=>{d.remove();removeEventListener('keydown',taste)},b=x.bilder[n],m=x.bilder.length,geh=k=>{zu();gross(x,(n+k+m)%m)},taste=e=>{if(e.key==='Escape')zu();if(m>1&&e.key==='ArrowRight')geh(1);if(m>1&&e.key==='ArrowLeft')geh(-1)};
-d.onclick=e=>{if(e.target===d||e.target.tagName==='IMG')zu()};const z=btn('✕',d,zu);z.className='zu';z.ariaLabel='Schließen';const i=el('img','',d);i.src=b.src;i.alt=b.cap||x.name;el('p',x.name+(b.cap?': '+b.cap:''),d);if(m>1){const l=el('div','',d);btn('‹',l,()=>geh(-1)).ariaLabel='Vorheriges Bild';l.append(' '+(n+1)+' von '+m+' ');btn('›',l,()=>geh(1)).ariaLabel='Nächstes Bild'}addEventListener('keydown',taste);z.focus()}
-function show(g,art){if(here?.key!==g){const h=()=>show(g);h.key=g;visit(h)}cur=g;const v=$('#v'),f=fam(g);v.textContent='';back(v);
-const h=el('h2','',v);ital(g.name+' ('+g.latin+') ',h);pen(h,'Gattung bearbeiten',()=>editG(g));
-const s=el('section','',v),fl=el('b','Familie: ',s,'fam');link(f.name+' ('+f.latin+')',fl,()=>showFam(f));linked(f.info,s,'t',[f]);pen(s,'Familie bearbeiten',()=>edit(f,FF,g));
-const a=g.info||g.merke||g.verw?el('section','',v):v;if(a!==v)a.className='allg';block(a,'Allgemein',g.info,[g]);block(a,'Merke',g.merke,[g]);block(a,'Verwechslungsgefahr',g.verw,[g]);
-scrollTo(0,0);
-for(const x of g.arten){const c=el('article','',v);ital(x.name+(x.latin?' ('+x.latin+')':''),el('h3','',c));pen(c,'Art bearbeiten',()=>editA(g,x));linked(x.text,c,'t',[x]);if(/^https?:\/\//i.test(x.link||'')){const l=el('a','✿',c,'ext');l.href=x.link;l.target='_blank';l.title=l.ariaLabel=x.link.includes('blumeninschwaben.de')?'Bei Blumen in Schwaben ansehen':'Webseite zur Art öffnen';l.rel='noopener'}if(x===art)setTimeout(()=>c.scrollIntoView());
-galerie(x,c)}
-btn('+ Neue Art',v,()=>neueArt(g))}
-function editG(g,isNew){edit(g,[['name','Name'],['latin','Lateinisch'],['fam','Familie'],['gruppe','Kategorie (nur bei neuer Familie)'],['info','Allgemein'],['merke','Merke'],['verw','Verwechslungsgefahr']],g,()=>{if(!D.familien.some(f=>f.name===g.fam))D.familien.push({name:g.fam,latin:'',gruppe:g.gruppe||'',info:''});delete g.gruppe;if(isNew)D.gattungen.push(g)},isNew?null:()=>D.gattungen.splice(D.gattungen.indexOf(g),1))}
-function editA(g,x,isNew){edit(x,[['name','Name'],['latin','Lateinisch'],['text','Beschreibung / Ökologie'],['link','Link zur Art (z. B. Blumen in Schwaben)']],g,()=>{if(isNew)g.arten.push(x)},isNew?null:()=>g.arten.splice(g.arten.indexOf(x),1),true)}
-function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=URL.createObjectURL(file)})}
-function picker(F,alt){const imgs=alt.map(b=>({...b})),box=el('div','',F);const draw=()=>{box.textContent='';imgs.forEach((b,n)=>{const fg=el('figure','',box);el('img','',fg).src=b.src;const c=el('input','',fg);c.value=b.cap;c.placeholder='Bildunterschrift';c.oninput=()=>b.cap=c.value;btn('Bild entfernen',fg,()=>{imgs.splice(n,1);draw()})})};draw();
-const up=el('input','',el('label','Bilder hinzufügen',F));up.type='file';up.accept='image/*';up.multiple=true;up.onchange=async()=>{for(const f of up.files){try{imgs.push({src:await shrink(f),cap:''})}catch(e){alert('Bild nicht lesbar: '+f.name)}}up.value='';draw()};
-const z=el('div','',F,'paste');z.contentEditable=true;z.textContent='Hier klicken (iPhone: gedrückt halten) und Bild einfügen';
-z.onbeforeinput=e=>e.preventDefault();z.onpaste=async e=>{e.preventDefault();const fs=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(!fs.length){alert('In der Zwischenablage ist kein Bild. Kopiere das Bild selbst, nicht seinen Link.');return}
-for(const f of fs){try{imgs.push({src:await shrink(f),cap:''})}catch(x){alert('Bild nicht lesbar.')}}draw()};return imgs}
-const finde=(liste,x)=>{const q=norm(x);return q?liste.find(o=>norm(o.name)===q||norm(o.latin)===q):null};
-function neueArt(vor){const v=$('#v');v.textContent='';el('h2','Neue Art',v);const F=el('form','',v);
-const feld=(t,p,liste)=>{const l=el('label',t,p),i=el('input','',l);if(liste){const d=el('datalist','',l);d.id='dl'+liste.length+t.length;liste.forEach(o=>el('option','',d).value=o.name);i.setAttribute('list',d.id)}return i};
-const name=feld('Name der Art',F),latin=feld('Lateinischer Name',F),gat=feld('Gattung',F,D.gattungen);name.required=gat.required=true;
-const gBox=el('div','',F),gLat=feld('Gattung lateinisch (neue Gattung)',gBox),fa=feld('Familie (neue Gattung)',gBox,D.familien);
-const fBox=el('div','',F),fLat=feld('Familie lateinisch (neue Familie)',fBox),kl=el('label','Kategorie (neue Familie)',fBox),kat=el('select','',kl);for(const x of['',...KAT.map(k=>k[0])])el('option',x||'Bitte wählen',kat).value=x;
-if(vor)gat.value=vor.name;
-const pruefe=()=>{const g=finde(D.gattungen,gat.value),neuG=!!gat.value.trim()&&!g,neuF=neuG&&!!fa.value.trim()&&!finde(D.familien,fa.value);gBox.hidden=!neuG;fBox.hidden=!neuF;fa.required=neuG;kat.required=neuF;if(neuG&&!gLat.value&&latin.value)gLat.placeholder=latin.value.split(' ')[0]};
-gat.oninput=fa.oninput=latin.oninput=pruefe;pruefe();
-const text=el('textarea','',el('label','Beschreibung / Ökologie',F));text.rows=6;const url=feld('Link zur Art (z. B. Blumen in Schwaben)',F);const imgs=picker(F,[]);
-el('p','',F);el('button','Speichern',F);btn('Abbrechen',F,()=>vor?show(vor):list());
-F.onsubmit=async e=>{e.preventDefault();let g=finde(D.gattungen,gat.value),f,neu=false;
-if(!g){f=finde(D.familien,fa.value);if(!f){f={name:fa.value.trim(),latin:fLat.value.trim(),gruppe:kat.value,info:''};D.familien.push(f);neu=true}
-g={fam:f.name,name:gat.value.trim(),latin:gLat.value.trim()||latin.value.trim().split(' ')[0],info:'',merke:'',verw:'',arten:[]};D.gattungen.push(g)}
-const art={name:name.value.trim(),latin:latin.value.trim(),text:text.value.trim(),link:url.value.trim(),bilder:imgs};g.arten.push(art);if(await commit(g,neu?f:null,art))show(g,art)};scrollTo(0,0)}
-function commit(g,f){persist();return true}
-function edit(o,fields,g,done,remove,pics){const v=$('#v');v.textContent='';const F=el('form','',v),inp={},oldName=o.name;
-for(const[k,t]of fields){const l=el('label',t,F),i=el(['info','text','merke','verw'].includes(k)?'textarea':'input','',l);if(i.tagName==='TEXTAREA')i.rows=6;i.value=o[k]||'';if(k==='name'||k==='fam')i.required=true;if(k==='gruppe')i.setAttribute('list','kat');inp[k]=i}
-const imgs=pics&&picker(F,o.bilder);
-el('p','',F);el('button','Speichern',F);btn('Abbrechen',F,()=>D.familien.includes(o)&&!g?showFam(o):D.gattungen.includes(g)?show(g):list());
-if(remove){let sure=false;const d=btn('Löschen',F,()=>{if(!sure){sure=true;d.textContent='Wirklich löschen?';return}remove();persist();D.gattungen.includes(g)?show(g):list()})}
-F.onsubmit=e=>{e.preventDefault();for(const k in inp)o[k]=inp[k].value.trim();if(pics)o.bilder=imgs;if(D.familien.includes(o)&&oldName!==o.name)D.gattungen.forEach(x=>{if(x.fam===oldName)x.fam=o.name});if(done)done();persist();D.familien.includes(o)&&!g?showFam(o):show(g)}}
-$('#q').oninput=$('#all').onchange=list;
-$('#neu').onclick=()=>neueArt();
-$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='pflanzen-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
-$('#load').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const n=JSON.parse(await file.text());if(!n.gattungen||!n.familien)throw 0;
-for(const c of COLS)for(const o of n[c]){if(o.gruppe==='Nadelbäume')o.gruppe='Nadelgehölze';const i=D[c].findIndex(x=>x.name===o.name);if(i<0){delete o._id;D[c].push(o)}else{o._id=D[c][i]._id;D[c][i]=o}}persist();list()}catch(x){alert('Das ist keine gültige Sicherung.')}};
-$('#sync').onclick=sync;
-$('#key').onclick=()=>{$('#setup').hidden=!$('#setup').hidden};
-$('#verbinden').onclick=()=>{token=$('#tk').value.trim();try{localStorage.setItem('schluessel',token)}catch(e){}$('#tk').value='';$('#setup').hidden=true;sync()};
-$('#setup').hidden=!!token;
-addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+// ===== Daten und kleine Helfer =====
+let D = { familien: [], gattungen: [] },
+  db;
+const $ = (s) => document.querySelector(s);
+function el(tag, text, parent, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  if (parent) parent.append(e);
+  return e;
+}
+function btn(t, p, f) {
+  const b = el('button', t, p);
+  b.type = 'button';
+  b.onclick = f;
+  return b;
+}
+const norm = (s) =>
+  (s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[-\s]/g, '');
+const fotos = (gs) => gs.flatMap((g) => g.arten.flatMap((a) => a.bilder.map((b) => ({ g, a, b }))));
+const voll = (o) => o.name + (o.latin ? ' (' + o.latin + ')' : '');
+const fam = (g) => D.familien.find((f) => f.name === g.fam) || { name: g.fam, latin: '', info: '', gruppe: '' };
+
+// ===== Abgleich mit GitHub (pflanzen-daten) =====
+const API = 'https://api.github.com/repos/Sir-Max-A-Lot/pflanzen-daten/contents/';
+let token = '';
+try {
+  token = localStorage.getItem('schluessel') || '';
+} catch (e) {}
+let dirty = {},
+  up = {},
+  base = new Map(),
+  busy = false,
+  nochmal = false;
+const COLS = ['familien', 'gattungen'];
+const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const bilder = (o) => (o.arten || []).flatMap((a) => a.bilder);
+const sig = (o) => JSON.stringify(o, (k, v) => (k === 'src' ? undefined : v));
+const strip = (o) => JSON.parse(sig(o));
+function msg(t) {
+  $('#msg').textContent = t;
+}
+function status() {
+  const n = Object.keys(dirty).length;
+  msg(n ? n + ' Änderung(en) noch nicht hochgeladen' : 'Alles abgeglichen');
+}
+function saveLocal() {
+  if (!db) return;
+  const t = db.transaction('s', 'readwrite');
+  t.objectStore('s').put({ D, dirty, up }, 'd');
+  t.onerror = t.onabort = () => msg('Speichern auf diesem Gerät hat nicht geklappt. Bitte „Sicherung speichern“.');
+}
+function persist() {
+  const da = new Set();
+  for (const c of COLS)
+    for (const o of D[c]) {
+      o._id ||= nid();
+      bilder(o).forEach((p) => (p.id ||= nid()));
+      da.add(o._id);
+      const x = sig(o);
+      if (base.get(o._id)?.x !== x) {
+        dirty[o._id] = c;
+        base.set(o._id, { c, x });
+      }
+    }
+  for (const [id, b] of base)
+    if (!da.has(id)) {
+      dirty[id] = b.c;
+      base.delete(id);
+    }
+  saveLocal();
+  sync();
+}
+async function gh(path, opt = {}, accept = 'application/vnd.github.object+json') {
+  const r = await fetch(API + path, {
+    ...opt,
+    cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + token, Accept: accept },
+  });
+  if (!r.ok) {
+    const e = new Error(
+      r.status === 401 ? 'Schlüssel ungültig oder abgelaufen' : 'GitHub antwortet mit Fehler ' + r.status,
+    );
+    e.status = r.status;
+    throw e;
+  }
+  return r;
+}
+const b64 = (t) => {
+  let x = '';
+  for (const c of new TextEncoder().encode(t)) x += String.fromCharCode(c);
+  return btoa(x);
+};
+async function lesen() {
+  try {
+    const j = await (await gh('daten.json')).json();
+    const t = j.content
+      ? new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), (c) => c.charCodeAt(0)))
+      : await (await gh('daten.json', {}, 'application/vnd.github.raw+json')).text();
+    return { data: JSON.parse(t), sha: j.sha };
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    await gh('');
+    return { data: { familien: [], gattungen: [] } };
+  }
+}
+const schreiben = (path, content, sha) =>
+  gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Stand ' + new Date().toISOString(), content, sha }) });
+async function bild(id) {
+  const blob = await (await gh('bilder/' + id + '.jpg', {}, 'application/vnd.github.raw+json')).blob();
+  return new Promise((ok) => {
+    const r = new FileReader();
+    r.onload = () => ok('data:image/jpeg;base64,' + r.result.split(',')[1]);
+    r.readAsDataURL(blob);
+  });
+}
+async function sync() {
+  if (!token) {
+    msg('Noch nicht verbunden');
+    return;
+  }
+  if (busy) {
+    nochmal = true;
+    return;
+  }
+  if (navigator.onLine === false) {
+    msg('Offline. ' + Object.keys(dirty).length + ' Änderung(en) warten.');
+    return;
+  }
+  busy = true;
+  msg('Wird abgeglichen …');
+  try {
+    let remote, gesendet;
+    for (let v = 0; ; v++) {
+      remote = await lesen();
+      gesendet = Object.entries(dirty).map(([id, c]) => {
+        const o = D[c].find((x) => x._id === id);
+        return { id, c, o, x: o && sig(o) };
+      });
+      if (!gesendet.length) break;
+      for (const { o } of gesendet)
+        for (const p of o ? bilder(o) : [])
+          if (!up[p.id] && p.src) {
+            try {
+              await schreiben('bilder/' + p.id + '.jpg', p.src.split(',')[1]);
+            } catch (e) {
+              if (e.status !== 422) throw e;
+            }
+            up[p.id] = 1;
+            saveLocal();
+          }
+      for (const { id, c, o } of gesendet) {
+        remote.data[c] = remote.data[c].filter((x) => x._id !== id);
+        if (o) remote.data[c].push(strip(o));
+      }
+      try {
+        await schreiben('daten.json', b64(JSON.stringify(remote.data)), remote.sha);
+        break;
+      } catch (e) {
+        if (v > 2 || (e.status !== 409 && e.status !== 422)) throw e;
+      }
+    }
+    for (const { id, c, x } of gesendet) {
+      const o = D[c].find((y) => y._id === id);
+      if ((o && sig(o)) === x) delete dirty[id];
+    }
+    const srcs = new Map(
+      COLS.flatMap((c) => D[c].flatMap(bilder))
+        .filter((p) => p.src)
+        .map((p) => [p.id, p.src]),
+    );
+    for (const p of COLS.flatMap((c) => remote.data[c].flatMap(bilder))) {
+      up[p.id] = 1;
+      p.src = srcs.get(p.id) || (await bild(p.id));
+    }
+    if ($('#v form')) nochmal = false;
+    else {
+      let neu = false;
+      for (const c of COLS) {
+        const alt = new Map(D[c].map((o) => [o._id, o])),
+          liste = [];
+        for (const r of remote.data[c]) {
+          if (dirty[r._id]) continue;
+          const o = alt.get(r._id);
+          if (!o || sig(o) !== sig(r)) neu = true;
+          base.set(r._id, { c, x: sig(r) });
+          liste.push(o ? Object.assign(o, r) : r);
+        }
+        liste.push(...D[c].filter((o) => dirty[o._id]));
+        if (liste.length !== D[c].length) neu = true;
+        D[c] = liste.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      }
+      if (neu) {
+        const y = scrollY;
+        here ? here() : list();
+        scrollTo(0, y);
+      }
+    }
+    saveLocal();
+    status();
+  } catch (e) {
+    msg('Abgleich hat nicht geklappt: ' + e.message + '. Deine Eingaben bleiben auf diesem Gerät.');
+  }
+  busy = false;
+  if (nochmal) {
+    nochmal = false;
+    sync();
+  }
+}
+
+// ===== Übersicht mit Kategorien =====
+const KAT = [
+  ['Krautige Pflanzen', '🌼'],
+  ['Gräser', '🌾'],
+  ['Laubgehölze', '🌳'],
+  ['Nadelgehölze', '🌲'],
+];
+let beispiel = {},
+  zuletzt = {};
+function home(v) {
+  const grid = el('div', '', v, 'grid');
+  for (const [k, icon] of KAT) {
+    const fs = D.familien.filter((f) => f.gruppe === k).map((f) => f.name),
+      gs = D.gattungen.filter((g) => fs.includes(g.fam));
+    const c = el('div', '', grid, 'kat'),
+      alle = fotos(gs);
+    let z = beispiel[k];
+    if (!z || !alle.some((x) => x.b.src === z.b.src)) {
+      const neu = alle.filter((x) => x.b.src !== zuletzt[k]);
+      z = (neu.length ? neu : alle)[Math.floor(Math.random() * (neu.length || alle.length))];
+      beispiel[k] = z;
+      if (z) zuletzt[k] = z.b.src;
+    }
+    const b = btn('', c, () => {
+      if (!z) return showKat(k);
+      const g = D.gattungen.find((g) => g.name === z.g.name),
+        a = g?.arten.find((a) => a.name === z.a.name);
+      g ? show(g, a) : showKat(k);
+    });
+    b.className = 'katbild';
+    if (z) {
+      const i = el('img', '', b);
+      i.src = z.b.src;
+      i.alt = '';
+      b.ariaLabel = 'Zufälliges Bild aus ' + k + ': Art anzeigen';
+    } else {
+      el('span', icon, b, 'ph');
+      b.ariaLabel = k;
+    }
+    const t = btn(k, c, () => showKat(k));
+    t.className = 'kattitel';
+    el('span', '›', t).ariaHidden = true;
+  }
+  btn('❓ Mini-Quiz starten', v, () => quiz()).className = 'quizknopf';
+  const rest = D.familien.filter((f) => !KAT.some((k) => k[0] === f.gruppe));
+  if (rest.length) {
+    const s = el('section', '', v);
+    el('b', 'Ohne Kategorie: ', s);
+    rest.forEach((f) => {
+      link(f.name || '(ohne Name)', s, () => showFam(f));
+      s.append(' ');
+    });
+  }
+}
+
+// ===== Mini-Quiz =====
+let stapel = [],
+  letzte = null;
+function quiz() {
+  const alle = fotos(D.gattungen);
+  if (here?.key !== 'quiz') {
+    const h = () => quiz();
+    h.key = 'quiz';
+    visit(h);
+  }
+  const v = $('#v');
+  v.textContent = '';
+  back(v);
+  el('h2', 'Mini-Quiz', v);
+  if (!alle.length) {
+    el('p', 'Für das Quiz braucht es mindestens eine Art mit Foto.', v);
+    return;
+  }
+  stapel = stapel.filter((x) => alle.some((y) => y.b === x.b));
+  if (!stapel.length) {
+    stapel = alle.sort(() => Math.random() - 0.5);
+    if (stapel.length > 1 && stapel.at(-1).b === letzte) stapel.reverse();
+  }
+  const { g, a, b } = stapel.pop();
+  letzte = b;
+  const s = el('section', '', v);
+  el('p', 'Welche Art ist das?', s);
+  el('img', '', s, 'quiz').src = b.src;
+  const l = el('div', '', s);
+  const r = btn('Auflösen', l, () => {
+    r.remove();
+    const h = el('h3', '', l);
+    link(voll(a), h, () => show(g, a));
+    if (b.cap) linked(b.cap, l, 't', []);
+  });
+  btn('Nächstes Bild →', s, quiz);
+  scrollTo(0, 0);
+}
+
+// ===== Kategorie-Seite =====
+function showKat(k) {
+  if (here?.key !== k) {
+    const h = () => showKat(k);
+    h.key = k;
+    visit(h);
+  }
+  const v = $('#v');
+  v.textContent = '';
+  back(v);
+  el('h2', k, v);
+  const fs = D.familien.filter((f) => f.gruppe === k);
+  if (!fs.length) el('p', 'Noch keine Einträge. Mit „+ Neue Art“ kannst du beginnen.', v);
+  for (const f of fs) {
+    const s = el('section', '', v);
+    link(voll(f), el('h3', '', s), () => showFam(f));
+    const d = el('div', '', s);
+    D.gattungen
+      .filter((g) => g.fam === f.name)
+      .forEach((g, n) => {
+        if (n) d.append(', ');
+        link(g.name, d, () => show(g));
+      });
+  }
+  scrollTo(0, 0);
+}
+
+// ===== Suche =====
+function list() {
+  here = null;
+  trail = [];
+  D.familien.forEach((f) => {
+    if (f.gruppe === 'Nadelbäume') f.gruppe = 'Nadelgehölze';
+  });
+  const v = $('#v');
+  v.textContent = '';
+  const q = norm($('#q').value),
+    all = $('#all').checked;
+  if (!q) {
+    home(v);
+    return;
+  }
+  for (const g of D.gattungen) {
+    const f = fam(g);
+    let h = [g.name, g.latin, f.name, f.latin, f.gruppe, ...g.arten.flatMap((a) => [a.name, a.latin])];
+    if (all) h.push(g.info, g.merke, g.verw, f.info, ...g.arten.flatMap((a) => [a.text, a.verw]));
+    if (!norm(h.join('|')).includes(q)) continue;
+    const s = el('section', '', v);
+    ital(
+      voll(g),
+      btn('', s, () => show(g)),
+    );
+    const d = el('div', '', s);
+    link(f.name, d, () => showFam(f));
+    d.append(' · ');
+    g.arten.forEach((a, n) => {
+      if (n) d.append(', ');
+      link(a.name, d, () => show(g, a));
+    });
+  }
+  if (!v.children.length) el('p', 'Nichts gefunden.', v);
+}
+
+// ===== Namen im Text: Links und lateinische Namen kursiv =====
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function targets() {
+  const t = [],
+    add = (n, go, key) => {
+      if (n && n.length > 2) t.push({ n, go, key });
+    };
+  for (const f of D.familien) for (const n of [f.name, f.latin]) add(n, () => showFam(f), f);
+  for (const g of D.gattungen) {
+    for (const n of [g.name, g.latin]) add(n, () => show(g), g);
+    for (const a of g.arten) for (const n of [...a.name.split(/[()]/), a.latin]) add(n.trim(), () => show(g, a), a);
+  }
+  return t.sort((a, b) => b.n.length - a.n.length);
+}
+const pat = (n) =>
+  n
+    .split(' ')
+    .map((w, i, l) =>
+      i < l.length - 1 && /(e|er|es|en)$/.test(w) ? esc(w.replace(/(e|er|es|en)$/, '')) + '(?:e|er|es|en)' : esc(w),
+    )
+    .join(' ');
+function ital(t, p) {
+  const n = [
+    'Sequoia',
+    'Sequoiadendron',
+    'Pseudotsuga',
+    'glauca',
+    ...D.familien.map((f) => f.latin),
+    ...D.gattungen.flatMap((g) => [g.latin, ...g.arten.map((a) => a.latin)]),
+  ]
+    .filter((x) => x)
+    .sort((a, b) => b.length - a.length);
+  (t || '').split(new RegExp('(?<![\\p{L}])(' + n.map(esc).join('|') + ')(?![\\p{L}])', 'u')).forEach((x, i) => {
+    if (x) i % 2 ? el('i', x, p) : p.append(x);
+  });
+}
+function pen(p, label, go) {
+  const b = btn('✎', p, go);
+  b.className = 'pen';
+  b.title = label;
+  b.ariaLabel = label;
+}
+function linked(text, parent, cls, self = []) {
+  const box = el('div', '', parent, cls),
+    t = targets();
+  if (!t.length) {
+    ital(text, box);
+    return;
+  }
+  const re = new RegExp(
+    '(?<![\\p{L}])(?:' + t.map((x) => '(' + pat(x.n) + ')').join('|') + ')(?:n|s)?(?![\\p{L}])',
+    'gu',
+  );
+  let last = 0;
+  for (const m of (text || '').matchAll(re)) {
+    const x = t[m.slice(1).findIndex(Boolean)];
+    if (self.includes(x.key)) continue;
+    ital(text.slice(last, m.index), box);
+    link(m[0], box, x.go);
+    last = m.index + m[0].length;
+  }
+  ital((text || '').slice(last), box);
+}
+function link(t, p, go) {
+  const a = el('a', '', p);
+  ital(t, a);
+  a.href = '#';
+  a.onclick = (e) => {
+    e.preventDefault();
+    go();
+  };
+  return a;
+}
+
+// ===== Zurück und Übersicht =====
+let trail = [],
+  here = null;
+function visit(f) {
+  if (!here) beispiel = {};
+  if (here) trail.push(here);
+  here = f;
+}
+function back(p) {
+  btn('← Zurück', p, () => {
+    const f = trail.pop();
+    here = null;
+    f ? f() : list();
+  });
+  btn('Übersicht', p, () => {
+    trail = [];
+    here = null;
+    list();
+  });
+}
+
+// ===== Familien-Seite =====
+const FF = [
+  ['name', 'Name'],
+  ['latin', 'Lateinisch'],
+  ['gruppe', 'Gruppe'],
+  ['info', 'Infos zur Familie'],
+];
+function showFam(f) {
+  if (here?.key !== f) {
+    const h = () => showFam(f);
+    h.key = f;
+    visit(h);
+  }
+  const v = $('#v');
+  v.textContent = '';
+  back(v);
+  const h = el('h2', '', v);
+  ital('Familie: ' + voll(f), h);
+  const s = el('section', '', v);
+  linked(f.info, s, 't', [f]);
+  pen(s, 'Familie bearbeiten', () => edit(f, FF, null));
+  for (const g of D.gattungen.filter((g) => g.fam === f.name)) {
+    const c = el('section', '', v);
+    link(voll(g), el('h3', '', c), () => show(g));
+    linked(g.arten.map((a) => a.name).join(', '), c, '', [g]);
+  }
+  scrollTo(0, 0);
+}
+function block(p, t, x, self) {
+  if (x) {
+    el('h4', t, p);
+    linked(x, p, 't', self);
+  }
+}
+
+// ===== Bilder: gleichmäßige Reihen und Großansicht =====
+function reihen(r, W, gap, H) {
+  const n = r.length,
+    best = [0],
+    von = [0],
+    hoehe = [];
+  for (let j = 1; j <= n; j++) {
+    best[j] = Infinity;
+    let sum = 0;
+    for (let i = j - 1; i >= 0; i--) {
+      sum += r[i];
+      const h = (W - gap * (j - 1 - i)) / sum;
+      let k = ((h - H) / H) ** 2;
+      if (j === n && h > H) k = 0.02;
+      if (best[i] + k < best[j]) {
+        best[j] = best[i] + k;
+        von[j] = i;
+      }
+    }
+  }
+  const grenzen = [];
+  for (let j = n; j > 0; j = von[j]) grenzen.unshift([von[j], j]);
+  let vor = H;
+  for (const [i, j] of grenzen) {
+    let h = (W - gap * (j - 1 - i)) / r.slice(i, j).reduce((a, b) => a + b);
+    if (j === n && h > vor) h = vor;
+    vor = h;
+    for (let k = i; k < j; k++) hoehe[k] = h;
+  }
+  return hoehe;
+}
+function galerie(x, c) {
+  if (!x.bilder.length) return;
+  const box = el('div', '', c, 'gal'),
+    fs = x.bilder.map((b, n) => {
+      const f = el('figure', '', box),
+        i = el('img', '', f);
+      i.alt = b.cap || x.name;
+      i.tabIndex = 0;
+      i.onclick = () => gross(x, n);
+      i.onkeydown = (e) => {
+        if (e.key === 'Enter') gross(x, n);
+      };
+      i.src = b.src;
+      if (b.cap) el('figcaption', b.cap, f);
+      return f;
+    });
+  const legen = () => {
+    const W = box.clientWidth;
+    if (!W) return;
+    const r = fs.map((f) => {
+        const i = f.firstChild;
+        return i.naturalWidth / i.naturalHeight || 0.75;
+      }),
+      h = reihen(r, W - 1, 8, W < 500 ? 145 : 190);
+    fs.forEach((f, n) => {
+      f.style.width = h[n] * r[n] + 'px';
+      f.firstChild.style.height = h[n] + 'px';
+    });
+  };
+  fs.forEach((f) => (f.firstChild.onload = legen));
+  let alt = 0;
+  const ro = new ResizeObserver(() =>
+    requestAnimationFrame(() => {
+      if (!box.isConnected) {
+        ro.disconnect();
+        return;
+      }
+      if (box.clientWidth !== alt) {
+        alt = box.clientWidth;
+        legen();
+      }
+    }),
+  );
+  ro.observe(box);
+}
+function gross(x, n) {
+  $('#gross')?.remove();
+  const d = el('div', '', document.body);
+  d.id = 'gross';
+  d.role = 'dialog';
+  d.ariaLabel = 'Bild groß';
+  const zu = () => {
+      d.remove();
+      removeEventListener('keydown', taste);
+    },
+    b = x.bilder[n],
+    m = x.bilder.length,
+    geh = (k) => {
+      zu();
+      gross(x, (n + k + m) % m);
+    },
+    taste = (e) => {
+      if (e.key === 'Escape') zu();
+      if (m > 1 && e.key === 'ArrowRight') geh(1);
+      if (m > 1 && e.key === 'ArrowLeft') geh(-1);
+    };
+  d.onclick = (e) => {
+    if (e.target === d || e.target.tagName === 'IMG') zu();
+  };
+  const z = btn('✕', d, zu);
+  z.className = 'zu';
+  z.ariaLabel = 'Schließen';
+  const i = el('img', '', d);
+  i.src = b.src;
+  i.alt = b.cap || x.name;
+  el('p', x.name + (b.cap ? ': ' + b.cap : ''), d);
+  if (m > 1) {
+    const l = el('div', '', d);
+    btn('‹', l, () => geh(-1)).ariaLabel = 'Vorheriges Bild';
+    l.append(' ' + (n + 1) + ' von ' + m + ' ');
+    btn('›', l, () => geh(1)).ariaLabel = 'Nächstes Bild';
+  }
+  addEventListener('keydown', taste);
+  z.focus();
+}
+
+// ===== Gattungs-Seite mit Arten =====
+function show(g, art) {
+  if (here?.key !== g) {
+    const h = () => show(g);
+    h.key = g;
+    visit(h);
+  }
+  const v = $('#v'),
+    f = fam(g);
+  v.textContent = '';
+  back(v);
+  const k = el('div', '', v, 'kopf'),
+    kg = el('div', '', k, 'kgat'),
+    h = el('h2', '', kg);
+  ital(voll(g), h);
+  pen(kg, 'Gattung bearbeiten', () => editG(g));
+  if (g.info || g.merke || g.verw) {
+    const a = el('div', '', k, 'kallg');
+    block(a, 'Allgemein', g.info, [g]);
+    block(a, 'Merke', g.merke, [g]);
+    block(a, 'Verwechslungsgefahr', g.verw, [g]);
+  }
+  const s = el('div', '', k, 'kfam'),
+    fl = el('div', 'Familie: ', s, 'fam');
+  link(voll(f), fl, () => showFam(f));
+  pen(s, 'Familie bearbeiten', () => edit(f, FF, g));
+  if (f.info) linked(f.info, s, 't', [f]);
+  scrollTo(0, 0);
+  for (const x of g.arten) {
+    const c = el('article', '', v);
+    ital(voll(x), el('h3', '', c));
+    pen(c, 'Art bearbeiten', () => editA(g, x));
+    linked(x.text, c, 't', [x]);
+    block(c, 'Verwechslungsgefahr', x.verw, [x]);
+    if (/^https?:\/\//i.test(x.link || '')) {
+      const l = el('a', '✿', c, 'ext');
+      l.href = x.link;
+      l.target = '_blank';
+      l.title = l.ariaLabel = x.link.includes('blumeninschwaben.de')
+        ? 'Bei Blumen in Schwaben ansehen'
+        : 'Webseite zur Art öffnen';
+      l.rel = 'noopener';
+    }
+    if (x === art) setTimeout(() => c.scrollIntoView());
+    galerie(x, c);
+  }
+  btn('+ Neue Art', v, () => neueArt(g));
+}
+
+// ===== Bearbeiten und neue Art =====
+function editG(g) {
+  edit(
+    g,
+    [
+      ['name', 'Name'],
+      ['latin', 'Lateinisch'],
+      ['fam', 'Familie'],
+      ['gruppe', 'Kategorie (nur bei neuer Familie)'],
+      ['info', 'Allgemein'],
+      ['merke', 'Merke'],
+      ...(g.verw ? [['verw', 'Verwechslungsgefahr (ganze Gattung)']] : []),
+    ],
+    g,
+    () => {
+      if (!D.familien.some((f) => f.name === g.fam))
+        D.familien.push({ name: g.fam, latin: '', gruppe: g.gruppe || '', info: '' });
+      delete g.gruppe;
+    },
+    () => D.gattungen.splice(D.gattungen.indexOf(g), 1),
+  );
+}
+function editA(g, x) {
+  edit(
+    x,
+    [
+      ['name', 'Name'],
+      ['latin', 'Lateinisch'],
+      ['text', 'Beschreibung / Ökologie'],
+      ['verw', 'Verwechslungsgefahr'],
+      ['link', 'Link zur Art (z. B. Blumen in Schwaben)'],
+    ],
+    g,
+    null,
+    () => g.arten.splice(g.arten.indexOf(x), 1),
+    true,
+  );
+}
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const i = new Image();
+    i.onload = () => {
+      const k = Math.min(1, 800 / Math.max(i.width, i.height)),
+        c = document.createElement('canvas');
+      c.width = i.width * k;
+      c.height = i.height * k;
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', 0.8));
+    };
+    i.onerror = no;
+    i.src = URL.createObjectURL(file);
+  });
+}
+function picker(F, alt) {
+  const imgs = alt.map((b) => ({ ...b })),
+    box = el('div', '', F);
+  const draw = () => {
+    box.textContent = '';
+    imgs.forEach((b, n) => {
+      const fg = el('figure', '', box);
+      el('img', '', fg).src = b.src;
+      const c = el('input', '', fg);
+      c.value = b.cap;
+      c.placeholder = 'Bildunterschrift';
+      c.oninput = () => (b.cap = c.value);
+      btn('Bild entfernen', fg, () => {
+        imgs.splice(n, 1);
+        draw();
+      });
+    });
+  };
+  draw();
+  const up = el('input', '', el('label', 'Bilder hinzufügen', F));
+  up.type = 'file';
+  up.accept = 'image/*';
+  up.multiple = true;
+  up.onchange = async () => {
+    for (const f of up.files) {
+      try {
+        imgs.push({ src: await shrink(f), cap: '' });
+      } catch (e) {
+        alert('Bild nicht lesbar: ' + f.name);
+      }
+    }
+    up.value = '';
+    draw();
+  };
+  const z = el('div', '', F, 'paste');
+  z.contentEditable = true;
+  z.textContent = 'Hier klicken (iPhone: gedrückt halten) und Bild einfügen';
+  z.onbeforeinput = (e) => e.preventDefault();
+  z.onpaste = async (e) => {
+    e.preventDefault();
+    const fs = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'));
+    if (!fs.length) {
+      alert('In der Zwischenablage ist kein Bild. Kopiere das Bild selbst, nicht seinen Link.');
+      return;
+    }
+    for (const f of fs) {
+      try {
+        imgs.push({ src: await shrink(f), cap: '' });
+      } catch (x) {
+        alert('Bild nicht lesbar.');
+      }
+    }
+    draw();
+  };
+  return imgs;
+}
+const finde = (liste, x) => {
+  const q = norm(x);
+  return q ? liste.find((o) => norm(o.name) === q || norm(o.latin) === q) : null;
+};
+function neueArt(vor) {
+  const v = $('#v');
+  v.textContent = '';
+  el('h2', 'Neue Art', v);
+  const F = el('form', '', v);
+  const feld = (t, p, liste) => {
+    const l = el('label', t, p),
+      i = el('input', '', l);
+    if (liste) {
+      const d = el('datalist', '', l);
+      d.id = 'dl' + liste.length + t.length;
+      liste.forEach((o) => (el('option', '', d).value = o.name));
+      i.setAttribute('list', d.id);
+    }
+    return i;
+  };
+  const name = feld('Name der Art', F),
+    latin = feld('Lateinischer Name', F),
+    gat = feld('Gattung', F, D.gattungen);
+  name.required = gat.required = true;
+  const gBox = el('div', '', F),
+    gLat = feld('Gattung lateinisch (neue Gattung)', gBox),
+    fa = feld('Familie (neue Gattung)', gBox, D.familien);
+  const fBox = el('div', '', F),
+    fLat = feld('Familie lateinisch (neue Familie)', fBox),
+    kl = el('label', 'Kategorie (neue Familie)', fBox),
+    kat = el('select', '', kl);
+  for (const x of ['', ...KAT.map((k) => k[0])]) el('option', x || 'Bitte wählen', kat).value = x;
+  if (vor) gat.value = vor.name;
+  const pruefe = () => {
+    const g = finde(D.gattungen, gat.value),
+      neuG = !!gat.value.trim() && !g,
+      neuF = neuG && !!fa.value.trim() && !finde(D.familien, fa.value);
+    gBox.hidden = !neuG;
+    fBox.hidden = !neuF;
+    fa.required = neuG;
+    kat.required = neuF;
+    if (neuG && !gLat.value && latin.value) gLat.placeholder = latin.value.split(' ')[0];
+  };
+  gat.oninput = fa.oninput = latin.oninput = pruefe;
+  pruefe();
+  const text = el('textarea', '', el('label', 'Beschreibung / Ökologie', F));
+  text.rows = 6;
+  const verw = el('textarea', '', el('label', 'Verwechslungsgefahr', F));
+  verw.rows = 3;
+  const url = feld('Link zur Art (z. B. Blumen in Schwaben)', F);
+  const imgs = picker(F, []);
+  el('p', '', F);
+  el('button', 'Speichern', F);
+  btn('Abbrechen', F, () => (vor ? show(vor) : list()));
+  F.onsubmit = (e) => {
+    e.preventDefault();
+    let g = finde(D.gattungen, gat.value);
+    if (!g) {
+      let f = finde(D.familien, fa.value);
+      if (!f) {
+        f = { name: fa.value.trim(), latin: fLat.value.trim(), gruppe: kat.value, info: '' };
+        D.familien.push(f);
+      }
+      g = {
+        fam: f.name,
+        name: gat.value.trim(),
+        latin: gLat.value.trim() || latin.value.trim().split(' ')[0],
+        info: '',
+        merke: '',
+        verw: '',
+        arten: [],
+      };
+      D.gattungen.push(g);
+    }
+    const art = {
+      name: name.value.trim(),
+      latin: latin.value.trim(),
+      text: text.value.trim(),
+      verw: verw.value.trim(),
+      link: url.value.trim(),
+      bilder: imgs,
+    };
+    g.arten.push(art);
+    persist();
+    show(g, art);
+  };
+  scrollTo(0, 0);
+}
+function edit(o, fields, g, done, remove, pics) {
+  const v = $('#v');
+  v.textContent = '';
+  const F = el('form', '', v),
+    inp = {},
+    oldName = o.name;
+  for (const [k, t] of fields) {
+    const l = el('label', t, F),
+      i = el(['info', 'text', 'merke', 'verw'].includes(k) ? 'textarea' : 'input', '', l);
+    if (i.tagName === 'TEXTAREA') i.rows = k === 'verw' ? 3 : 6;
+    i.value = o[k] || '';
+    if (k === 'name' || k === 'fam') i.required = true;
+    if (k === 'gruppe') i.setAttribute('list', 'kat');
+    inp[k] = i;
+  }
+  const imgs = pics && picker(F, o.bilder);
+  el('p', '', F);
+  el('button', 'Speichern', F);
+  btn('Abbrechen', F, () => (D.familien.includes(o) && !g ? showFam(o) : D.gattungen.includes(g) ? show(g) : list()));
+  if (remove) {
+    let sure = false;
+    const d = btn('Löschen', F, () => {
+      if (!sure) {
+        sure = true;
+        d.textContent = 'Wirklich löschen?';
+        return;
+      }
+      remove();
+      persist();
+      D.gattungen.includes(g) ? show(g) : list();
+    });
+  }
+  F.onsubmit = (e) => {
+    e.preventDefault();
+    for (const k in inp) o[k] = inp[k].value.trim();
+    if (pics) o.bilder = imgs;
+    if (D.familien.includes(o) && oldName !== o.name)
+      D.gattungen.forEach((x) => {
+        if (x.fam === oldName) x.fam = o.name;
+      });
+    if (done) done();
+    persist();
+    D.familien.includes(o) && !g ? showFam(o) : show(g);
+  };
+}
+
+// ===== Knöpfe oben und unten =====
+$('#q').oninput = $('#all').onchange = list;
+$('#neu').onclick = () => neueArt();
+$('#save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' }));
+  a.download = 'pflanzen-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+};
+$('#load').onclick = () => $('#file').click();
+$('#file').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const n = JSON.parse(await file.text());
+    if (!n.gattungen || !n.familien) throw 0;
+    for (const c of COLS)
+      for (const o of n[c]) {
+        if (o.gruppe === 'Nadelbäume') o.gruppe = 'Nadelgehölze';
+        const i = D[c].findIndex((x) => x.name === o.name);
+        if (i < 0) {
+          delete o._id;
+          D[c].push(o);
+        } else {
+          o._id = D[c][i]._id;
+          D[c][i] = o;
+        }
+      }
+    persist();
+    list();
+  } catch (x) {
+    alert('Das ist keine gültige Sicherung.');
+  }
+};
+$('#sync').onclick = sync;
+$('#key').onclick = () => {
+  $('#setup').hidden = !$('#setup').hidden;
+};
+$('#verbinden').onclick = () => {
+  token = $('#tk').value.trim();
+  try {
+    localStorage.setItem('schluessel', token);
+  } catch (e) {}
+  $('#tk').value = '';
+  $('#setup').hidden = true;
+  sync();
+};
+$('#setup').hidden = !!token;
+addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) sync();
+});
+
+// ===== Start =====
 list();
-const start=()=>{here?here():list();sync()};
-try{const r=indexedDB.open('pflanzen-gh',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onerror=start;r.onsuccess=()=>{db=r.result;const g=db.transaction('s').objectStore('s').get('d');g.onsuccess=()=>{const x=g.result;if(x){D=x.D;dirty=x.dirty;up=x.up;for(const c of COLS)for(const o of D[c])if(!dirty[o._id])base.set(o._id,{c,x:sig(o)});else base.set(o._id,{c,x:sig(o)})}start()}}}catch(e){start()}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+const start = () => {
+  here ? here() : list();
+  sync();
+};
+try {
+  const r = indexedDB.open('pflanzen-gh', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('s');
+  r.onerror = start;
+  r.onsuccess = () => {
+    db = r.result;
+    const g = db.transaction('s').objectStore('s').get('d');
+    g.onsuccess = () => {
+      const x = g.result;
+      if (x) {
+        D = x.D;
+        dirty = x.dirty;
+        up = x.up;
+        for (const c of COLS) for (const o of D[c]) base.set(o._id, { c, x: sig(o) });
+      }
+      start();
+    };
+  };
+} catch (e) {
+  start();
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script></body></html>
