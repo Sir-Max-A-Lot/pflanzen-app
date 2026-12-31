@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pflanzensammlung</title><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
 /* Farben: hell, darunter dunkel */
-:root{color-scheme:light dark;--hintergrund:#e3ebe0;--karte:#fff;--schrift:#1f271f;--linie:#cfd5c7;--gruen:#3d6b45;--salbei:#cad9c5;--rahmen:#a8bda3;--rahmen-gattung:#111}
-@media (prefers-color-scheme:dark){:root{--hintergrund:#171b17;--karte:#212721;--schrift:#e8ece4;--linie:#3b453b;--gruen:#8fc197;--salbei:#34453a;--rahmen:#50665a;--rahmen-gattung:#e8ece4}}
+:root{color-scheme:light dark;--hintergrund:#e3ebe0;--karte:#fff;--schrift:#1f271f;--linie:#cfd5c7;--gruen:#3d6b45;--salbei:#cad9c5;--rahmen:#a8bda3;--rahmen-gattung:#111;--treffer:#faf0c4}
+@media (prefers-color-scheme:dark){:root{--hintergrund:#171b17;--karte:#212721;--schrift:#e8ece4;--linie:#3b453b;--gruen:#8fc197;--salbei:#34453a;--rahmen:#50665a;--rahmen-gattung:#e8ece4;--treffer:#443c1e}}
 
 /* Grundlagen */
 body{font:16px/1.5 -apple-system,sans-serif;background:var(--hintergrund);color:var(--schrift);max-width:850px;margin:auto;padding:20px}
 h1{text-align:center;margin:18px 0}
-h2 i{font-weight:400}
+.latein{font-weight:400}
 h4{margin:10px 0 2px}
 a{color:var(--gruen)}
 [hidden]{display:none}
@@ -27,8 +27,9 @@ form input:not([type]),textarea{width:100%;box-sizing:border-box}
 #q+p{margin:0}
 #q+p label{margin:7px 2px 0;width:fit-content}
 #neu{display:block;margin:20px 0 16px}
-#v>button{margin-right:8px}
-#v>article~button{margin-top:4px}
+#v>button,.unten button{margin-right:8px}
+.arten~button{margin-top:4px}
+.unten{margin-top:18px}
 
 /* Blöcke */
 section,article,form{background:var(--karte);border:2px solid var(--rahmen);border-radius:12px;padding:14px;margin:12px 0}
@@ -71,6 +72,21 @@ figcaption{font-size:13px;line-height:1.35;margin-top:4px;overflow-wrap:anywhere
 .gal figure{display:block;margin:0;max-width:none}
 .gal img{display:block;width:100%;max-width:none;object-fit:cover;cursor:zoom-in}
 
+/* Treffer der Suche in Beschreibungen */
+a.treffer{background:var(--treffer);border-radius:6px;padding:1px 5px}
+article.treffer{background:var(--treffer)}
+::highlight(fund){background-color:#ffd23f;color:#1f271f}
+
+/* Reihenfolge der Arten ändern */
+article:has(.ext) h3{padding-right:34px}
+.anfasser{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zieht{-webkit-user-select:none;user-select:none;cursor:grabbing}
+.zieht article{margin:8px 0;padding-top:10px;padding-bottom:10px}
+.zieht article>:not(h3){display:none}
+.zieht .anfasser{cursor:grabbing}
+.zieht h3{margin:0}
+.gezogen{z-index:2;border-color:var(--rahmen-gattung);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+
 /* Bild groß */
 #gross{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:56px 12px 20px;background:rgba(0,0,0,.92);color:#fff}
 #gross img{min-height:0;height:auto;max-height:calc(100dvh - 190px)}
@@ -110,7 +126,7 @@ const norm = (s) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[-\s]/g, '');
 const fotos = (gs) => gs.flatMap((g) => g.arten.flatMap((a) => a.bilder.map((b) => ({ g, a, b }))));
-const voll = (o) => o.name + (o.latin ? ' (' + o.latin + ')' : '');
+const allgemein = (g) => [g.info, g.merke].filter(Boolean).join('\n');
 const fam = (g) => D.familien.find((f) => f.name === g.fam) || { name: g.fam, latin: '', info: '', gruppe: '' };
 
 // ===== Abgleich mit GitHub (pflanzen-daten) =====
@@ -265,7 +281,7 @@ async function sync() {
       up[p.id] = 1;
       p.src = srcs.get(p.id) || (await bild(p.id));
     }
-    if ($('#v form')) nochmal = false;
+    if ($('#v form, #v .zieht')) nochmal = false;
     else {
       let neu = false;
       for (const c of COLS) {
@@ -274,9 +290,13 @@ async function sync() {
         for (const r of remote.data[c]) {
           if (dirty[r._id]) continue;
           const o = alt.get(r._id);
-          if (!o || sig(o) !== sig(r)) neu = true;
           base.set(r._id, { c, x: sig(r) });
-          liste.push(o ? Object.assign(o, r) : r);
+          // Unveränderte Einträge behalten, damit offene Seiten weiter auf den richtigen Eintrag zeigen
+          if (o && sig(o) === sig(r)) liste.push(o);
+          else {
+            neu = true;
+            liste.push(o ? Object.assign(o, r) : r);
+          }
         }
         liste.push(...D[c].filter((o) => dirty[o._id]));
         if (liste.length !== D[c].length) neu = true;
@@ -343,7 +363,7 @@ function home(v) {
     t.className = 'kattitel';
     el('span', '›', t).ariaHidden = true;
   }
-  btn('❓ Mini-Quiz starten', v, () => quiz()).className = 'quizknopf';
+  btn('❓ Mini-Quiz starten', v, () => quiz(true)).className = 'quizknopf';
   const rest = D.familien.filter((f) => !KAT.some((k) => k[0] === f.gruppe));
   if (rest.length) {
     const s = el('section', '', v);
@@ -357,8 +377,10 @@ function home(v) {
 
 // ===== Mini-Quiz =====
 let stapel = [],
-  letzte = null;
-function quiz() {
+  frage = null,
+  geloest = false;
+const bildKey = (x) => x.b.id || x.b.src;
+function quiz(neu) {
   const alle = fotos(D.gattungen);
   if (here?.key !== 'quiz') {
     const h = () => quiz();
@@ -373,24 +395,33 @@ function quiz() {
     el('p', 'Für das Quiz braucht es mindestens eine Art mit Foto.', v);
     return;
   }
-  stapel = stapel.filter((x) => alle.some((y) => y.b === x.b));
-  if (!stapel.length) {
-    stapel = alle.sort(() => Math.random() - 0.5);
-    if (stapel.length > 1 && stapel.at(-1).b === letzte) stapel.reverse();
+  const finden = (k) => alle.find((x) => bildKey(x) === k);
+  if (neu || !frage || !finden(frage)) {
+    stapel = stapel.filter(finden);
+    if (!stapel.length) {
+      stapel = alle.map(bildKey).sort(() => Math.random() - 0.5);
+      if (stapel.length > 1 && stapel.at(-1) === frage) stapel.reverse();
+    }
+    frage = stapel.pop();
+    geloest = false;
   }
-  const { g, a, b } = stapel.pop();
-  letzte = b;
+  const { g, a, b } = finden(frage);
   const s = el('section', '', v);
   el('p', 'Welche Art ist das?', s);
   el('img', '', s, 'quiz').src = b.src;
   const l = el('div', '', s);
-  const r = btn('Auflösen', l, () => {
-    r.remove();
-    const h = el('h3', '', l);
-    link(voll(a), h, () => show(g, a));
+  const loesung = () => {
+    l.textContent = '';
+    linkTitel(a, el('h3', '', l), () => show(g, a));
     if (b.cap) linked(b.cap, l, 't', []);
-  });
-  btn('Nächstes Bild →', s, quiz);
+  };
+  if (geloest) loesung();
+  else
+    btn('Auflösen', l, () => {
+      geloest = true;
+      loesung();
+    });
+  btn('Nächstes Bild →', s, () => quiz(true));
   scrollTo(0, 0);
 }
 
@@ -409,7 +440,7 @@ function showKat(k) {
   if (!fs.length) el('p', 'Noch keine Einträge. Mit „+ Neue Art“ kannst du beginnen.', v);
   for (const f of fs) {
     const s = el('section', '', v);
-    link(voll(f), el('h3', '', s), () => showFam(f));
+    linkTitel(f, el('h3', '', s), () => showFam(f));
     const d = el('div', '', s);
     D.gattungen
       .filter((g) => g.fam === f.name)
@@ -418,10 +449,42 @@ function showKat(k) {
         link(g.name, d, () => show(g));
       });
   }
+  unten(v);
   scrollTo(0, 0);
 }
 
 // ===== Suche =====
+const suchwort = () => ($('#all').checked ? norm($('#q').value) : '');
+const trifft = (a, q) => !!q && [a.text, a.verw].some((t) => norm(t).includes(q));
+// Das gesuchte Wort im Text hervorheben
+function markieren(q) {
+  if (!window.CSS?.highlights) return;
+  CSS.highlights.delete('fund');
+  if (!q) return;
+  const funde = [];
+  for (const t of document.querySelectorAll('#v .t')) {
+    const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT),
+      ort = [];
+    let text = '';
+    while (w.nextNode())
+      [...w.currentNode.data].reduce((i, c) => {
+        for (const x of norm(c)) {
+          text += x;
+          ort.push([w.currentNode, i, i + c.length]);
+        }
+        return i + c.length;
+      }, 0);
+    for (let i = text.indexOf(q); i >= 0; i = text.indexOf(q, i + q.length)) {
+      const b = document.createRange(),
+        [n1, von] = ort[i],
+        [n2, , bis] = ort[i + q.length - 1];
+      b.setStart(n1, von);
+      b.setEnd(n2, bis);
+      funde.push(b);
+    }
+  }
+  if (funde.length) CSS.highlights.set('fund', new Highlight(...funde));
+}
 function list() {
   here = null;
   trail = [];
@@ -442,8 +505,8 @@ function list() {
     if (all) h.push(g.info, g.merke, g.verw, f.info, ...g.arten.flatMap((a) => [a.text, a.verw]));
     if (!norm(h.join('|')).includes(q)) continue;
     const s = el('section', '', v);
-    ital(
-      voll(g),
+    titel(
+      g,
       btn('', s, () => show(g)),
     );
     const d = el('div', '', s);
@@ -451,7 +514,8 @@ function list() {
     d.append(' · ');
     g.arten.forEach((a, n) => {
       if (n) d.append(', ');
-      link(a.name, d, () => show(g, a));
+      if (trifft(a, all && q)) link(a.name, d, () => show(g, a)).className = 'treffer';
+      else link(a.name, d, () => show(g, a));
     });
   }
   if (!v.children.length) el('p', 'Nichts gefunden.', v);
@@ -520,6 +584,17 @@ function linked(text, parent, cls, self = []) {
   }
   ital((text || '').slice(last), box);
 }
+function titel(o, p) {
+  ital(o.name, p);
+  if (!o.latin) return;
+  const l = el('span', '', p, 'latein');
+  l.append(' (');
+  el('i', o.latin, l);
+  l.append(')');
+}
+function linkTitel(o, p, go) {
+  titel(o, link('', p, go));
+}
 function link(t, p, go) {
   const a = el('a', '', p);
   ital(t, a);
@@ -540,17 +615,31 @@ function visit(f) {
   here = f;
 }
 function back(p) {
-  btn('← Zurück', p, () => {
-    const f = trail.pop();
+  const gehe = (f) => {
     here = null;
+    scrollTo(0, 0);
     f ? f() : list();
-  });
+  };
+  const q = trail.findIndex((h) => h.key === 'quiz'),
+    direkt = q >= 0 && q === trail.length - 1;
+  btn(direkt ? '← Zurück zum Quiz' : '← Zurück', p, () => gehe(trail.pop()));
+  if (q >= 0 && !direkt) btn('Zum Quiz', p, () => gehe(trail.splice(q)[0]));
   btn('Übersicht', p, () => {
     trail = [];
-    here = null;
-    list();
+    $('#q').value = '';
+    gehe();
   });
 }
+// Dieselben Knöpfe am Seitenende, aber nur, wenn man dorthin scrollen muss
+function unten(p) {
+  back(el('div', '', p, 'unten'));
+  untenPruefen();
+}
+function untenPruefen() {
+  const n = $('.unten');
+  if (n) n.hidden = n.previousElementSibling.getBoundingClientRect().bottom + scrollY < innerHeight;
+}
+new ResizeObserver(() => requestAnimationFrame(untenPruefen)).observe($('#v'));
 
 // ===== Familien-Seite =====
 const FF = [
@@ -568,16 +657,18 @@ function showFam(f) {
   const v = $('#v');
   v.textContent = '';
   back(v);
-  const h = el('h2', '', v);
-  ital('Familie: ' + voll(f), h);
-  const s = el('section', '', v);
-  linked(f.info, s, 't', [f]);
-  pen(s, 'Familie bearbeiten', () => edit(f, FF, null));
+  const k = el('div', '', v, 'kopf'),
+    kg = el('div', '', k, 'kgat'),
+    h = el('h2', 'Familie: ', kg);
+  titel(f, h);
+  pen(kg, 'Familie bearbeiten', () => edit(f, FF, null));
+  if (f.info) linked(f.info, el('div', '', k, 'kallg'), 't', [f]);
   for (const g of D.gattungen.filter((g) => g.fam === f.name)) {
     const c = el('section', '', v);
-    link(voll(g), el('h3', '', c), () => show(g));
+    linkTitel(g, el('h3', '', c), () => show(g));
     linked(g.arten.map((a) => a.name).join(', '), c, '', [g]);
   }
+  unten(v);
   scrollTo(0, 0);
 }
 function block(p, t, x, self) {
@@ -718,23 +809,25 @@ function show(g, art) {
   const k = el('div', '', v, 'kopf'),
     kg = el('div', '', k, 'kgat'),
     h = el('h2', '', kg);
-  ital(voll(g), h);
+  titel(g, h);
   pen(kg, 'Gattung bearbeiten', () => editG(g));
-  if (g.info || g.merke || g.verw) {
+  if (allgemein(g) || g.verw) {
     const a = el('div', '', k, 'kallg');
-    block(a, 'Allgemein', g.info, [g]);
-    block(a, 'Merke', g.merke, [g]);
+    block(a, 'Allgemein', allgemein(g), [g]);
     block(a, 'Verwechslungsgefahr', g.verw, [g]);
   }
   const s = el('div', '', k, 'kfam'),
     fl = el('div', 'Familie: ', s, 'fam');
-  link(voll(f), fl, () => showFam(f));
+  linkTitel(f, fl, () => showFam(f));
   pen(s, 'Familie bearbeiten', () => edit(f, FF, g));
   if (f.info) linked(f.info, s, 't', [f]);
   scrollTo(0, 0);
+  const q = suchwort(),
+    box = el('div', '', v, 'arten');
   for (const x of g.arten) {
-    const c = el('article', '', v);
-    ital(voll(x), el('h3', '', c));
+    const c = el('article', '', box);
+    if (trifft(x, q)) c.className = 'treffer';
+    titel(x, el('h3', '', c));
     pen(c, 'Art bearbeiten', () => editA(g, x));
     linked(x.text, c, 't', [x]);
     block(c, 'Verwechslungsgefahr', x.verw, [x]);
@@ -750,11 +843,120 @@ function show(g, art) {
     if (x === art) setTimeout(() => c.scrollIntoView());
     galerie(x, c);
   }
+  sortierbar(box, g);
+  markieren(q);
   btn('+ Neue Art', v, () => neueArt(g));
+  unten(v);
+}
+
+// ===== Arten per Ziehen neu anordnen =====
+// Angefasst wird am Namen: mit dem Finger gedrückt halten, mit der Maus einfach ziehen
+function sortierbar(box, g) {
+  if (g.arten.length < 2) return;
+  const sichern = () => {
+    const neu = [...box.children].map((c) => c.art);
+    if (neu.every((a, n) => a === g.arten[n])) return;
+    g.arten = neu;
+    persist();
+  };
+  [...box.children].forEach((c, n) => {
+    c.art = g.arten[n];
+    const h = c.querySelector('h3');
+    h.className = 'anfasser';
+    h.title = 'Gedrückt halten und ziehen, um die Reihenfolge zu ändern';
+    h.tabIndex = 0;
+    h.onkeydown = (e) => {
+      const nach = { ArrowUp: c.previousElementSibling, ArrowDown: c.nextElementSibling }[e.key];
+      if (!nach) return;
+      e.preventDefault();
+      e.key === 'ArrowUp' ? c.after(nach) : c.before(nach);
+      sichern();
+    };
+    h.oncontextmenu = (e) => e.preventDefault();
+    h.addEventListener(
+      'touchmove',
+      (e) => {
+        if (box.classList.contains('zieht')) e.preventDefault();
+      },
+      { passive: false },
+    );
+    h.onpointerdown = (e) => {
+      if (e.button || !e.isPrimary || box.classList.contains('zieht')) return;
+      const maus = e.pointerType === 'mouse';
+      if (maus) e.preventDefault();
+      const los = () => {
+        weg();
+        ziehen(e, c, box, sichern);
+      };
+      const bewegt = (m) => {
+        if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) > 8) maus ? los() : weg();
+      };
+      const weg = () => {
+        clearTimeout(uhr);
+        removeEventListener('pointermove', bewegt);
+        removeEventListener('pointerup', weg);
+        removeEventListener('pointercancel', weg);
+      };
+      const uhr = maus ? 0 : setTimeout(los, 350);
+      addEventListener('pointermove', bewegt);
+      addEventListener('pointerup', weg);
+      addEventListener('pointercancel', weg);
+    };
+  });
+}
+// Beim Ziehen klappen alle Blöcke auf ihre Überschrift zusammen. Bewegt werden die Nachbarn, nicht der gezogene Block.
+function ziehen(start, c, box, sichern) {
+  let y = start.clientY,
+    aktiv = true;
+  const oben = y - c.getBoundingClientRect().top;
+  box.classList.add('zieht');
+  c.classList.add('gezogen');
+  const griff = Math.min(oben, c.offsetHeight - 8);
+  // Platz schaffen, damit der Block beim Zusammenklappen unter dem Finger bleibt
+  const abstand = () => c.getBoundingClientRect().top + griff - y;
+  box.style.marginBottom = '100vh';
+  scrollBy(0, abstand());
+  box.style.marginTop = Math.max(0, -abstand()) + 'px';
+  const schritt = () => {
+    if (!aktiv) return;
+    if (y < 70) scrollBy(0, -9);
+    if (y > innerHeight - 70 && box.getBoundingClientRect().bottom > innerHeight - 70) scrollBy(0, 9);
+    c.style.transform = '';
+    const mitte = (x) => x.getBoundingClientRect().top + x.offsetHeight / 2;
+    let x;
+    while ((x = c.previousElementSibling) && y - griff < mitte(x)) c.after(x);
+    while ((x = c.nextElementSibling) && y - griff + c.offsetHeight > mitte(x)) c.before(x);
+    c.style.transform = `translateY(${y - griff - c.getBoundingClientRect().top}px)`;
+    requestAnimationFrame(schritt);
+  };
+  const bewegen = (e) => {
+    if (e.pointerId === start.pointerId) y = e.clientY;
+  };
+  const ende = (e) => {
+    if (e.pointerId !== start.pointerId) return;
+    aktiv = false;
+    removeEventListener('pointermove', bewegen);
+    removeEventListener('pointerup', ende);
+    removeEventListener('pointercancel', ende);
+    c.style.transform = '';
+    c.classList.remove('gezogen');
+    box.classList.remove('zieht');
+    box.style.margin = '';
+    scrollBy(0, abstand());
+    sichern();
+  };
+  addEventListener('pointermove', bewegen);
+  addEventListener('pointerup', ende);
+  addEventListener('pointercancel', ende);
+  schritt();
 }
 
 // ===== Bearbeiten und neue Art =====
 function editG(g) {
+  if (g.merke) {
+    g.info = allgemein(g);
+    g.merke = '';
+  }
   edit(
     g,
     [
@@ -763,7 +965,6 @@ function editG(g) {
       ['fam', 'Familie'],
       ['gruppe', 'Kategorie (nur bei neuer Familie)'],
       ['info', 'Allgemein'],
-      ['merke', 'Merke'],
       ...(g.verw ? [['verw', 'Verwechslungsgefahr (ganze Gattung)']] : []),
     ],
     g,
@@ -930,7 +1131,6 @@ function neueArt(vor) {
         name: gat.value.trim(),
         latin: gLat.value.trim() || latin.value.trim().split(' ')[0],
         info: '',
-        merke: '',
         verw: '',
         arten: [],
       };
@@ -958,7 +1158,7 @@ function edit(o, fields, g, done, remove, pics) {
     oldName = o.name;
   for (const [k, t] of fields) {
     const l = el('label', t, F),
-      i = el(['info', 'text', 'merke', 'verw'].includes(k) ? 'textarea' : 'input', '', l);
+      i = el(['info', 'text', 'verw'].includes(k) ? 'textarea' : 'input', '', l);
     if (i.tagName === 'TEXTAREA') i.rows = k === 'verw' ? 3 : 6;
     i.value = o[k] || '';
     if (k === 'name' || k === 'fam') i.required = true;
